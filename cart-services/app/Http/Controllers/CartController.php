@@ -86,13 +86,9 @@ class CartController extends Controller
     public function clear(int $user_id) : JsonResponse
     {
         try{
-            $this->cartService->removeItem($user_id);
+            $this->cartService->clearCart($user_id);
             return response()->json([
-                'message' => 'item berhasil di hapus dari keranjang'
-            ]);
-        }catch (CartItemNotFoundException $e){
-            return response()->json([
-                'message' => $e->getMessage()
+                'message' => 'keranjang berhasil dikosongkan'
             ]);
         }catch (Throwable $e){
             return $this->errorResponse($e,'mengosongkan keranjang');
