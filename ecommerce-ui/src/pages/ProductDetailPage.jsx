@@ -12,7 +12,11 @@ import {
   getProductImage,
 } from "../utils/format";
 
-export default function ProductDetailPage({ userId, onCartChange }) {
+export default function ProductDetailPage({
+  userId,
+  onCartChange,
+  onUserChange,
+}) {
   const { id } = useParams();
   const { loading, data, error, reload } = useAsync(
     () => getProductDetail(id),
@@ -150,6 +154,7 @@ export default function ProductDetailPage({ userId, onCartChange }) {
               <ReviewForm
                 productId={Number(id)}
                 userId={userId}
+                onUserChange={onUserChange}
                 onCreated={reload}
               />
             </section>

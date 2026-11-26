@@ -29,7 +29,7 @@ export async function request(baseUrl,path,{method = 'GET', body} = {})
         const payload = await response.json().catch(() => null)
 
         if (!response.ok) {
-            throw new ApiError(payload?.message ?? `perintah gagal (S{response.status})`,{
+            throw new ApiError(payload?.message ?? `tidak dapat terhubung ke server (${response.status})`,{
                 status: response.status,
                 errors: payload?.error ?? null
             });
