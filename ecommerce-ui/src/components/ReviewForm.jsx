@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { createReview } from "../api/reviewApi";
+import { useAuth } from "../auth/AuthContext";
 import { describeError } from "../utils/format";
 
 const RATINGS = [5, 4, 3, 2, 1];
 
-export default function ReviewForm({ productId, userId, onCreated }) {
+export default function ReviewForm({ productId, onCreated }) {
+  const { user } = useAuth();
+  const location = useLocation();
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -37,10 +41,11 @@ export default function ReviewForm({ productId, userId, onCreated }) {
 
   async function handleSubmit(event) {
     event.preventDefault(); // cegah browser memuat ulang halaman
+    if (!user) return;
     setSubmitting(true);
     setError(null);
     try {
-      await createReview({ productId, userId, rating, comment });
+      await createReview({ productId, userId: user.id, rating, comment });
       setComment("");
       onCreated();
     } catch (err) {
@@ -50,9 +55,26 @@ export default function ReviewForm({ productId, userId, onCreated }) {
     }
   }
 
+  if (!user) {
+    return (
+      <div className="form review-login-prompt">
+        <p className="muted">
+          <Link
+            to="/login"
+            state={{ from: location.pathname }}
+            className="review-login-link"
+          >
+            Masuk
+          </Link>{" "}
+          untuk menulis review.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <form className="form" onSubmit={handleSubmit}>
-      <h3>Tulis review sebagai user {userId}</h3>
+      <h3>Tulis review sebagai {user.name}</h3>
 
       <div className="form-field">
         <label className="form-label" id="rating-label">

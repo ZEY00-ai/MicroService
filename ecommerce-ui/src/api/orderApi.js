@@ -15,6 +15,5 @@ export const payOrder = (id) =>
 export const createOrder = (userId) =>
   request(BASE_URL, `/orders`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ user_id: userId }),
+    body: { user_id: userId },
   });

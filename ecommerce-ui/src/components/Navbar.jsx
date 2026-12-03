@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 
-const USERS = [1, 2, 3, 4, 5];
-
-export default function Navbar({ userId, onUserChange }) {
+export default function Navbar() {
+  const { user, logout } = useAuth();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const userPickerRef = useRef(null);
   const location = useLocation();
 
   const isDashboardActive =
     location.pathname === "/" || location.pathname.startsWith("/products");
-
-  const isOrdersActive = location.pathname.startsWith("/orders");
 
   useEffect(() => {
     if (!isUserMenuOpen) return undefined;
@@ -40,7 +38,7 @@ export default function Navbar({ userId, onUserChange }) {
     <header className="navbar-wrapper">
       <nav className="navbar" aria-label="Main Navigation">
         {/* Brand */}
-        <Link className="brand" to="/" aria-label="SellPilot Home">
+        <Link className="brand" to="/" aria-label="WarungPakDep .id Home">
           <span className="brand-logo" aria-hidden="true">
             <svg
               width="26"
@@ -61,8 +59,9 @@ export default function Navbar({ userId, onUserChange }) {
 
         {/* Center Nav items */}
         <div className="nav-menu">
-          <Link
+          <NavLink
             to="/"
+            end
             className={`nav-item ${isDashboardActive ? "is-active" : ""}`}
           >
             <svg
@@ -82,9 +81,14 @@ export default function Navbar({ userId, onUserChange }) {
               <rect x="3" y="14" width="7" height="7" rx="1" />
             </svg>
             <span>Dashboard</span>
-          </Link>
+          </NavLink>
 
-          <Link to="/orders" className={`nav-item ${isOrdersActive ? "is-active" : ""}`}>
+          <NavLink
+            to="/orders"
+            className={({ isActive }) =>
+              `nav-item ${isActive ? "is-active" : ""}`
+            }
+          >
             <svg
               width="18"
               height="18"
@@ -101,7 +105,7 @@ export default function Navbar({ userId, onUserChange }) {
               <path d="m9 14 2 2 4-4" />
             </svg>
             <span>My Orders</span>
-          </Link>
+          </NavLink>
 
           <Link to="/" className="nav-item">
             <svg
@@ -164,78 +168,74 @@ export default function Navbar({ userId, onUserChange }) {
             <span className="badge-dot" />
           </button>
 
-          <button
-            type="button"
-            className="round-icon-btn"
-            aria-label="Wishlist"
-            title="Wishlist"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
-          </button>
-
-          {/* User Profile Avatar with dropdown selector */}
-          <div className="user-profile-picker" ref={userPickerRef}>
-            <button
-              type="button"
-              className="avatar-btn"
-              aria-label={`User profile User ${userId}`}
-              aria-haspopup="menu"
-              aria-expanded={isUserMenuOpen}
-              onClick={() => setIsUserMenuOpen((open) => !open)}
-            >
-              <img
-                src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&auto=format&fit=crop&q=80"
-                alt={`User ${userId}`}
-                className="avatar-image"
-              />
-            </button>
-
-            {isUserMenuOpen && (
-              <div
-                className="user-menu-dropdown"
-                role="menu"
-                aria-label="Select user"
+          {user ? (
+            <div className="nav-user-group" ref={userPickerRef}>
+              <button
+                type="button"
+                className="avatar-btn"
+                aria-label={`Profil ${user.name}`}
+                aria-haspopup="menu"
+                aria-expanded={isUserMenuOpen}
+                onClick={() => setIsUserMenuOpen((open) => !open)}
               >
-                <div className="user-menu-header">
-                  <small>Signed in as</small>
-                  <strong>User {userId}</strong>
-                </div>
-                <div className="user-menu-divider" />
-                {USERS.map((id) => (
+                <img
+                  src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=120&auto=format&fit=crop&q=80"
+                  alt={user.name}
+                  className="avatar-image"
+                />
+              </button>
+
+              <span className="nav-user-name">
+                {user.name}
+                {user.role === "admin" && (
+                  <span className="nav-role-badge">admin</span>
+                )}
+              </span>
+
+              <button
+                type="button"
+                className="nav-logout-btn"
+                onClick={() => {
+                  setIsUserMenuOpen(false);
+                  logout();
+                }}
+              >
+                Keluar
+              </button>
+
+              {isUserMenuOpen && (
+                <div
+                  className="user-menu-dropdown"
+                  role="menu"
+                  aria-label="Menu pengguna"
+                >
+                  <div className="user-menu-header">
+                    <small>Signed in as</small>
+                    <strong>
+                      {user.name}
+                      {user.role === "admin" ? " (admin)" : ""}
+                    </strong>
+                  </div>
+                  <div className="user-menu-divider" />
                   <button
-                    className={`user-menu-item ${userId === id ? "is-selected" : ""}`}
-                    key={id}
+                    className="user-menu-item"
                     type="button"
-                    role="menuitemradio"
-                    aria-checked={userId === id}
+                    role="menuitem"
                     onClick={() => {
-                      onUserChange(id);
                       setIsUserMenuOpen(false);
+                      logout();
                     }}
                   >
-                    <span>User {id}</span>
-                    {userId === id && (
-                      <span className="check-mark" aria-hidden="true">
-                        ✓
-                      </span>
-                    )}
+                    <span>Keluar</span>
                   </button>
-                ))}
-              </div>
-            )}
-          </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <NavLink to="/login" className="nav-login-btn">
+              Masuk
+            </NavLink>
+          )}
         </div>
       </nav>
     </header>

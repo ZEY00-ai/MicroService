@@ -13,9 +13,21 @@ const CATEGORIES = [
   "Funtiture",
 ];
 
-export default function ProductListPage({ userId, onCartChange }) {
+export default function ProductListPage({ onCartChange }) {
   const { loading, data, error, reload } = useAsync(getProductsWithRating);
   const [activeCategory, setActiveCategory] = useState("Mobile");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredProducts = data
+    ? data.filter((product) => {
+        if (!normalizedQuery) return true;
+        return (
+          product.name?.toLowerCase().includes(normalizedQuery) ||
+          product.description?.toLowerCase().includes(normalizedQuery)
+        );
+      })
+    : [];
 
   return (
     <section className="products-panel">
@@ -43,6 +55,8 @@ export default function ProductListPage({ userId, onCartChange }) {
               type="text"
               placeholder="Search..."
               aria-label="Search products"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
             />
           </div>
 
@@ -81,18 +95,22 @@ export default function ProductListPage({ userId, onCartChange }) {
       </div>
 
       <AsyncView loading={loading} error={error} onRetry={reload}>
-        {data && (
-          <div className="product-grid">
-            {data.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                userId={userId}
-                onAdded={onCartChange}
-              />
-            ))}
-          </div>
-        )}
+        {data &&
+          (filteredProducts.length > 0 ? (
+            <div className="product-grid">
+              {filteredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onAdded={onCartChange}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="muted">
+              Produk &ldquo;{searchQuery.trim()}&rdquo; tidak ditemukan.
+            </p>
+          ))}
       </AsyncView>
     </section>
   );

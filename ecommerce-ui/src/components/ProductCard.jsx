@@ -1,18 +1,27 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { addToCart } from "../api/cartApi";
+import { useAuth } from "../auth/AuthContext";
 import { describeError, formatRupiah, getProductImage } from "../utils/format";
 
-export default function ProductCard({ product, userId, onAdded }) {
+export default function ProductCard({ product, onAdded }) {
   const { id, name, price, stock, image } = product;
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [adding, setAdding] = useState(false);
   const [message, setMessage] = useState(null);
 
   async function handleAdd() {
+    if (!user) {
+      navigate("/login", { state: { from: location.pathname } });
+      return;
+    }
+
     setAdding(true);
     setMessage(null);
     try {
-      await addToCart(userId, id, 1);
+      await addToCart(user.id, id, 1);
       setMessage({ type: "success", text: "Ditambahkan ke keranjang" });
       onAdded();
     } catch (error) {

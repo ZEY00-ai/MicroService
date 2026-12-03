@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { getUserOrders, payOrder } from "../api/orderApi";
+import { useAuth } from "../auth/AuthContext";
 
 const STATUS_OPTIONS = [
   { value: "", label: "Semua status" },
@@ -9,7 +10,9 @@ const STATUS_OPTIONS = [
 
 const rupiah = (n) => `Rp ${Number(n).toLocaleString("id-ID")}`;
 
-export default function OrdersPage({ userId }) {
+export default function OrdersPage() {
+  const { user } = useAuth();
+  const userId = user.id;
   const [orders, setOrders] = useState([]);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);

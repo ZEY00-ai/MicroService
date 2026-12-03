@@ -1,20 +1,51 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getCartDetail } from "../api/aggregate";
 import { clearCart, removeCartItem, updateCartItem } from "../api/cartApi";
 import { createOrder } from "../api/orderApi";
+import { useAuth } from "../auth/AuthContext";
 import AsyncView from "../components/AsyncView";
 import { useAsync } from "../hooks/useAsync";
 import { describeError, formatRupiah, getProductImage } from "../utils/format";
 
-export default function CartPage({ userId, refreshKey }) {
+export default function CartPage({ refreshKey }) {
+  const { user } = useAuth();
   const navigate = useNavigate();
-  const { loading, data, error, reload } = useAsync(
-    () => getCartDetail(userId),
-    [userId, refreshKey],
+  const location = useLocation();
+  const userId = user?.id;
+
+  const fetchCart = useCallback(
+    () => (userId ? getCartDetail(userId) : Promise.resolve(null)),
+    [userId],
   );
+  const { loading, data, error, reload } = useAsync(fetchCart, [
+    userId,
+    refreshKey,
+  ]);
   const [actionError, setActionError] = useState(null);
   const [ordering, setOrdering] = useState(false);
+
+  if (!user) {
+    return (
+      <section className="cart-panel">
+        <div className="panel-toolbar-header cart-toolbar-header">
+          <h2 className="panel-title">Cart</h2>
+        </div>
+        <div className="empty-cart">
+          <span aria-hidden="true">🛒</span>
+          <strong>Masuk untuk melihat keranjang</strong>
+          <p>Silakan masuk terlebih dahulu untuk mengelola keranjang belanja.</p>
+          <Link
+            to="/login"
+            state={{ from: location.pathname }}
+            className="create-order-btn cart-login-btn"
+          >
+            Masuk
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   async function run(action) {
     setActionError(null);
