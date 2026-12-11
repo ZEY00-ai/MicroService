@@ -19,15 +19,19 @@ export default function ProductListPage({ onCartChange }) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredProducts = data
-    ? data.filter((product) => {
-        if (!normalizedQuery) return true;
-        return (
-          product.name?.toLowerCase().includes(normalizedQuery) ||
-          product.description?.toLowerCase().includes(normalizedQuery)
-        );
-      })
-    : [];
+
+  // data sekarang berbentuk { products, meta } dari gateway (/catalog).
+  // meta.stale: daftar produk berasal dari data cadangan.
+  const products = data?.products ?? [];
+  const meta = data?.meta;
+
+  const filteredProducts = products.filter((product) => {
+    if (!normalizedQuery) return true;
+    return (
+      product.name?.toLowerCase().includes(normalizedQuery) ||
+      product.description?.toLowerCase().includes(normalizedQuery)
+    );
+  });
 
   return (
     <section className="products-panel">
@@ -95,22 +99,32 @@ export default function ProductListPage({ onCartChange }) {
       </div>
 
       <AsyncView loading={loading} error={error} onRetry={reload}>
-        {data &&
-          (filteredProducts.length > 0 ? (
-            <div className="product-grid">
-              {filteredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onAdded={onCartChange}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="muted">
-              Produk &ldquo;{searchQuery.trim()}&rdquo; tidak ditemukan.
-            </p>
-          ))}
+        {data && (
+          <>
+            {meta?.stale && (
+              <p className="stale-banner" role="status">
+                Daftar produk ditampilkan dari data terakhir yang tersimpan.
+                Stok dan harga mungkin belum yang terbaru.
+              </p>
+            )}
+
+            {filteredProducts.length > 0 ? (
+              <div className="product-grid">
+                {filteredProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onAdded={onCartChange}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="muted">
+                Produk &ldquo;{searchQuery.trim()}&rdquo; tidak ditemukan.
+              </p>
+            )}
+          </>
+        )}
       </AsyncView>
     </section>
   );

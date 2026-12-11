@@ -4,8 +4,11 @@ import { getProduct } from "./productApi";
 import { getProductReviews } from "./reviewApi";
 
 export async function getProductsWithRating() {
-  const response = await request(import.meta.env.VITE_PRODUCT_URL, "/catalog");
-  return response.data;
+  const { data, meta } = await request(
+    import.meta.env.VITE_PRODUCT_URL,
+    "/catalog",
+  );
+  return { products: data, meta };
 }
 
 export async function getProductDetail(productId) {

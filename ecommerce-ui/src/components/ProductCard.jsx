@@ -3,9 +3,10 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { addToCart } from "../api/cartApi";
 import { useAuth } from "../auth/AuthContext";
 import { describeError, formatRupiah, getProductImage } from "../utils/format";
+import StarRating from "./StarRating";
 
 export default function ProductCard({ product, onAdded }) {
-  const { id, name, price, stock, image } = product;
+  const { id, name, price, stock, image, rating } = product;
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -56,6 +57,18 @@ export default function ProductCard({ product, onAdded }) {
           </Link>
         </h2>
         <p className="price">{formatRupiah(price)}</p>
+
+        {/* rating === null: review-service sedang bermasalah (fallback dari gateway) */}
+        {rating ? (
+          <StarRating
+            average={rating.average_rating}
+            total={rating.total_reviews}
+            compact
+          />
+        ) : (
+          <p className="rating-unavailable">Rating tidak tersedia</p>
+        )}
+
         <button
           className="add-button"
           type="button"
