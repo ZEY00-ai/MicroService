@@ -60,6 +60,7 @@ class CartClient
     {
         return Http::baseUrl(config('services.cart.url'))
             ->timeout(config('services.cart.timeout'))
-            ->acceptJson();
+            ->acceptJson()
+            ->withHeaders(array_filter(['X-Request-Id' => request()->attributes->get('request_id')]));
     }
 }

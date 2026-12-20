@@ -16,6 +16,7 @@ class ProductClient
             $response = Http::baseUrl(config('services.product.url'))
                 ->timeout(config('services.product.timeout'))
                 ->acceptJson()
+                ->withHeaders(array_filter(['X-Request-Id' => request()->attributes->get('request_id')]))
                 ->get("/products/{$id}");
         } catch (ConnectionException $e) {
             Log::error('Product service tidak dapat dihubungi', [

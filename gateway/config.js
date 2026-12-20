@@ -10,6 +10,7 @@ function number(name, fallback) {
 
 export const config = {
   port: number('PORT', 8080),
+  logLevel: process.env.LOG_LEVEL ?? 'info',
 
   // Alamat service. Kuncinya dipakai oleh proxy, breaker, dan pesan error.
   services: {

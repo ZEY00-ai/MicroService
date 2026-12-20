@@ -13,6 +13,7 @@ class ProductService
         try {
             $response = Http::baseUrl(config('services.product.url'))
                 ->timeout(5)
+                ->withHeaders(array_filter(['X-Request-Id' => request()->attributes->get('request_id')]))
                 ->get("/products/{$productId}");
 
             if ($response->successful() && isset($response->json()['data'])) {

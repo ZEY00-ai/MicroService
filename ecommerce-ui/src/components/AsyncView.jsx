@@ -4,6 +4,9 @@ export default function AsyncView({ loading, error, onRetry, children }) {
     return (
       <div className="alert alert-error">
         <p>{error.message}</p>
+        {error.requestId && (
+          <p className="muted">Kode laporan: {error.requestId}</p>
+        )}
         <button type="button" onClick={onRetry}>
           Coba lagi
         </button>

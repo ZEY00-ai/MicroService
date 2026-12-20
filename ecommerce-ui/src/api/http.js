@@ -6,11 +6,12 @@ import { tokenStore } from "../auth/tokenStore";
 const TIMEOUT_MS = 5000;
 
 export class ApiError extends Error {
-  constructor(message, { status = 0, errors = null } = {}) {
+  constructor(message, { status = 0, errors = null, requestId = null } = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status; // 0 berarti permintaan tidak sampai ke server
     this.errors = errors; // kesalahan validasi per field (status 422)
+    this.requestId = requestId; // X-Request-Id dari gateway sebagai kode laporan
   }
 }
 
@@ -51,6 +52,7 @@ export async function request(
         {
           status: response.status,
           errors: payload?.errors ?? null,
+          requestId: response.headers.get("X-Request-Id"),
         },
       );
     }

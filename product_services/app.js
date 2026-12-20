@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const { observability } = require('./observability');
 const productRouters = require('./routes/productRoutes');
 
 
@@ -7,6 +8,7 @@ const app = express();
 
 
 app.use(cors());
+app.use(observability('product-service'));
 app.use(express.json({limit: '3mb'}));
 
 //endpoint for healthcheck

@@ -12,7 +12,7 @@ export function backoffDelay(attempt, { baseMs, capMs }, random = Math.random) {
   return Math.floor(random() * ceiling)
 }
 
-// Menjalankan task, dan mengulanginya kalau gagal dengan alasan yang pantas diulang.
+// Menjalankan task, dan mengulangi kalau gagal dengan alasan yang pantas diulang.
 // task menerima { attempt, remainingMs }: percobaan ke berapa, dan sisa anggaran waktu.
 export async function retry(
   task,
@@ -25,6 +25,7 @@ export async function retry(
     random = Math.random,
     wait = sleep,
     now = Date.now,
+    onRetry = () => {},
   },
 ) {
   const deadline = now() + budgetMs
@@ -42,6 +43,7 @@ export async function retry(
       // Sisa anggaran tidak cukup untuk menunggu lalu mencoba lagi: berhenti sekarang.
       if (delay >= deadline - now()) throw error
 
+      onRetry({ attempt: attempt + 1, delayMs: delay, error })
       await wait(delay)
     }
   }
@@ -57,6 +59,7 @@ export function createBreaker({
   resetMs = 10_000,
   isFailure = () => true,
   now = Date.now,
+  onStateChange = () => {},
 }) {
   let state = 'closed'
   let failures = 0
@@ -65,17 +68,25 @@ export function createBreaker({
 
   const retryAfterMs = () => Math.max(0, openedAt + resetMs - now())
 
+  // Semua perpindahan keadaan lewat satu pintu supaya setiap perpindahan bisa dilaporkan.
+  function setState(next) {
+    if (next === state) return
+    const from = state
+    state = next
+    onStateChange({ name, from, to: next })
+  }
+
   function open() {
-    state = 'open'
     openedAt = now()
     probing = false
+    setState('open')
   }
 
   // Meminta izin sebelum memanggil service. false berarti ditolak.
   function tryAcquire() {
     if (state === 'open') {
       if (retryAfterMs() > 0) return false
-      state = 'half-open'
+      setState('half-open')
       probing = false
     }
     if (state === 'half-open') {
@@ -90,7 +101,7 @@ export function createBreaker({
     if (state === 'open') return
     failures = 0
     probing = false
-    state = 'closed'
+    setState('closed')
   }
 
   function recordFailure() {
@@ -117,7 +128,12 @@ export function createBreaker({
     }
   }
 
-  const snapshot = () => ({ name, state, failures, retryAfterMs: state === 'open' ? retryAfterMs() : 0 })
+  const snapshot = () => ({
+    name,
+    state,
+    failures,
+    retryAfterMs: state === 'open' ? retryAfterMs() : 0,
+  })
 
   return { name, tryAcquire, recordSuccess, recordFailure, release, execute, snapshot }
 }
